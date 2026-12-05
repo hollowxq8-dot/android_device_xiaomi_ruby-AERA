@@ -40,8 +40,4 @@ PRODUCT_PACKAGES += \
 
 # Audio Packages & Utilities
 PRODUCT_PACKAGES += \
-    tinyalsa \
-    tinymix \
-    tinyplay \
-    tinycap \
-    libtinyalsa
+    aera-audio-bridge

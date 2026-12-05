@@ -99,7 +99,8 @@
 /dev/mtk_hcp     0660 camera system
 
 # DRM node
-/dev/dri/card0            0660   system     system
+/dev/dri/card0            0666   system     graphics
+/dev/dri/*                0666   system     graphics
 
 # MDDP node
 /dev/mddp                 0660   system     system
@@ -150,6 +151,11 @@
 
 # Mali node
 /dev/mali                 0666   system     graphics
+/dev/mali0                0666   system     graphics
+
+# Audio & Input haptics nodes
+/dev/snd/*                0660   system     audio
+/dev/input/*              0660   root       input
 
 # Change ION driver permission
 /dev/ion                  0666   system     graphics

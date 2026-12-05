@@ -72,7 +72,7 @@ BOARD_KERNEL_CMDLINE := \
         bootopt=64S3,32N2,64N2 \
         androidboot.tee_type=2 \
         androidboot.selinux=permissive \
-        androidboot.init_fatal_reboot_target=system \
+        androidboot.init_fatal_reboot_target=recovery \
         androidboot.configfs=true
 
 BOARD_MKBOOTIMG_ARGS += \
@@ -107,10 +107,8 @@ BOARD_MTK_DYNAMIC_PARTITIONS_PARTITION_LIST := \
         vendor \
         system_ext \
         product \
-        odm \
-        mi_ext
+        odm
 
-BOARD_MI_EXTIMAGE_FILE_SYSTEM_TYPE := ext4
 BOARD_MTK_DYNAMIC_PARTITIONS_SIZE := 9122611200
 
 TARGET_COPY_OUT_VENDOR := vendor
@@ -203,11 +201,11 @@ AERA_USE_SERIALNO_PROPERTY_FOR_DEVICE_ID := true
 AERA_FRAMERATE := 60
 TW_FRAMERATE := 60
 
-# Haptics (Xiaomi vibratorfeature AIDL HAL)
-AERA_SUPPORT_INPUT_AIDL_HAPTICS := true
-AERA_SUPPORT_INPUT_AIDL_HAPTICS_FQNAME := "IVibrator/vibratorfeature"
-TW_SUPPORT_INPUT_AIDL_HAPTICS := true
-TW_SUPPORT_INPUT_AIDL_HAPTICS_FQNAME := "IVibrator/vibratorfeature"
+# Haptics (Kernel input force-feedback haptics; vibratorfeature AIDL requires missing libtinyalsa.so)
+AERA_SUPPORT_INPUT_FF_HAPTICS := true
+TW_SUPPORT_INPUT_FF_HAPTICS := true
+AERA_SUPPORT_INPUT_AIDL_HAPTICS := false
+TW_SUPPORT_INPUT_AIDL_HAPTICS := false
 
 # Debug tools
 AERA_INCLUDE_LOGCAT := true

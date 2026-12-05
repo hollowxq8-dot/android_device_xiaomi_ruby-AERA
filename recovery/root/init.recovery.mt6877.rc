@@ -2,8 +2,8 @@ import /init.microtrust.rc
 
 on early-init
     mkdir /dev/snd 0755 root audio
-    chmod 0660 /dev/snd/*
-    chown system audio /dev/snd/*
+    chmod 0660 /dev/snd/controlC0
+    chown system audio /dev/snd/controlC0
 
 on init
     # Boost all CPU cores and set performance governor for fast boot and responsive UI
@@ -34,7 +34,6 @@ on init
     symlink /vendor/lib64/hw/gatekeeper.beanpod.so /system/lib64/hw/gatekeeper.beanpod.so
     symlink /vendor/lib64/hw/kmsetkey.beanpod.so /system/lib64/hw/kmsetkey.beanpod.so
     symlink /vendor/lib64/hw/displayfeature.default.so /system/lib64/hw/displayfeature.default.so
-    symlink /vendor/bin/hw/vendor.xiaomi.hardware.vibratorfeature.service /system/bin/hw/vendor.xiaomi.hardware.vibratorfeature.service
     symlink /vendor/bin/hw/wpa_supplicant /system/bin/wpa_supplicant
     symlink /vendor/bin/hw/android.hardware.wifi-service /system/bin/hw/android.hardware.wifi-service
 
@@ -51,7 +50,6 @@ on post-fs
     symlink /dev/block/by-name/preloader_a /dev/block/by-name/preloader_ufs_a
     symlink /dev/block/by-name/preloader_b /dev/block/by-name/preloader_ufs_b
 
-    exec u:r:update_engine:s0 root root -- /system/bin/mtk_plpath_utils
     start mtk.plpath.utils.link
 
     symlink /dev/block/mapper/pl_a /dev/block/by-name/preloader_raw_a
@@ -62,8 +60,10 @@ on post-fs
     chown wifi wifi /dev/wmtWifi
     chmod 0660 /dev/stpwmt
     chown system system /dev/stpwmt
-    chmod 0660 /dev/snd/*
-    chown system audio /dev/snd/*
+    chmod 0660 /dev/snd/controlC0
+    chown system audio /dev/snd/controlC0
+    chmod 0660 /dev/snd/pcmC0D0p
+    chown system audio /dev/snd/pcmC0D0p
 
     # Mount persist for AERA settings
     mkdir /persist 0771 system system
@@ -135,21 +135,18 @@ on property:ro.crypto.state=unsupported
     stop keymaster-4-1-beanpod
     stop gatekeeper-1-0
     start aera-audio-bootstrap
-    start vibratorfeature-hal-service
 
 on property:ro.crypto.state=unencrypted
     stop teei_daemon
     stop keymaster-4-1-beanpod
     stop gatekeeper-1-0
     start aera-audio-bootstrap
-    start vibratorfeature-hal-service
 
 on property:twrp.all.users.decrypted=true
     stop teei_daemon
     stop keymaster-4-1-beanpod
     stop gatekeeper-1-0
     start aera-audio-bootstrap
-    start vibratorfeature-hal-service
 
 # AERA Audio Bootstrap Service
 service aera-audio-bootstrap /system/bin/aera-audio-bridge --bootstrap
@@ -224,41 +221,52 @@ on boot
     write /sys/devices/system/cpu/cpu6/online 1
     write /sys/devices/system/cpu/cpu7/online 1
     start variant-script
-    start boot-hal-1-2
+    start vendor.boot-hal-1-2
     start health-hal-2-1
 
     # Audio system initialization
-    chown system audio /dev/snd/*
-    chmod 0660 /dev/snd/*
+    chown system audio /dev/snd/controlC0
+    chmod 0660 /dev/snd/controlC0
+    chown system audio /dev/snd/pcmC0D0p
+    chmod 0660 /dev/snd/pcmC0D0p
     start aera-audio-bootstrap
 
-    # Vibrator/Flashlight permissions
+    # Vibrator/Flashlight permissions (explicit paths; init does not expand *)
     chmod 0666 /sys/class/leds/vibrator/activate
     chmod 0666 /sys/class/leds/vibrator/duration
     chmod 0666 /sys/class/leds/vibrator/state
     chmod 0666 /sys/class/leds/torch-light0/brightness
     symlink /sys/class/leds/torch-light0 /sys/class/leds/flashlight
 
-    # AW8697 haptic driver permissions
-    chmod 0666 /sys/bus/i2c/drivers/aw8697_haptic/*/activate
-    chmod 0666 /sys/bus/i2c/drivers/aw8697_haptic/*/duration
-
-    # AWINIC haptic driver permissions
-    chmod 0666 /sys/bus/i2c/drivers/awinic_haptic/*/activate
-    chmod 0666 /sys/bus/i2c/drivers/awinic_haptic/*/duration
-    chmod 0666 /sys/bus/i2c/drivers/awinic_haptic/*/cont
-    chmod 0666 /sys/bus/i2c/drivers/awinic_haptic/*/index
-    chmod 0666 /sys/bus/i2c/drivers/awinic_haptic/*/gain
-
-    # I2C haptic device permissions (platform devices)
-    chmod 0666 /sys/devices/platform/11e00000.i2c0/i2c-0/*/activate
-    chmod 0666 /sys/devices/platform/11e00000.i2c0/i2c-0/*/duration
-    chmod 0666 /sys/devices/platform/11e00000.i2c0/i2c-0/*/index
-    chmod 0666 /sys/devices/platform/11e00000.i2c0/i2c-0/*/gain
-    chmod 0666 /sys/devices/platform/11e00000.i2c0/i2c-0/*/state
-
-    # Start vibrator HAL service
-    start vibratorfeature-hal-service
+    # AW8697 / Awinic haptic driver permissions
+    chmod 0666 /sys/bus/i2c/drivers/aw8697_haptic/0-005a/activate
+    chmod 0666 /sys/bus/i2c/drivers/aw8697_haptic/0-005a/duration
+    chmod 0666 /sys/bus/i2c/drivers/aw8697_haptic/1-005a/activate
+    chmod 0666 /sys/bus/i2c/drivers/aw8697_haptic/1-005a/duration
+    chmod 0666 /sys/bus/i2c/drivers/aw8697_haptic/2-005a/activate
+    chmod 0666 /sys/bus/i2c/drivers/aw8697_haptic/2-005a/duration
+    chmod 0666 /sys/bus/i2c/drivers/aw8697_haptic/3-005a/activate
+    chmod 0666 /sys/bus/i2c/drivers/aw8697_haptic/3-005a/duration
+    chmod 0666 /sys/bus/i2c/drivers/awinic_haptic/0-005a/activate
+    chmod 0666 /sys/bus/i2c/drivers/awinic_haptic/0-005a/duration
+    chmod 0666 /sys/bus/i2c/drivers/awinic_haptic/0-005a/cont
+    chmod 0666 /sys/bus/i2c/drivers/awinic_haptic/0-005a/index
+    chmod 0666 /sys/bus/i2c/drivers/awinic_haptic/0-005a/gain
+    chmod 0666 /sys/bus/i2c/drivers/awinic_haptic/0-005a/state
+    chmod 0666 /sys/bus/i2c/drivers/awinic_haptic/1-005a/activate
+    chmod 0666 /sys/bus/i2c/drivers/awinic_haptic/1-005a/duration
+    chmod 0666 /sys/bus/i2c/drivers/awinic_haptic/1-005a/cont
+    chmod 0666 /sys/bus/i2c/drivers/awinic_haptic/1-005a/index
+    chmod 0666 /sys/bus/i2c/drivers/awinic_haptic/1-005a/gain
+    chmod 0666 /sys/bus/i2c/drivers/awinic_haptic/1-005a/state
+    chmod 0666 /sys/devices/platform/11e00000.i2c0/i2c-0/0-005a/activate
+    chmod 0666 /sys/devices/platform/11e00000.i2c0/i2c-0/0-005a/duration
+    chmod 0666 /sys/devices/platform/11e00000.i2c0/i2c-0/0-005a/cont
+    chmod 0666 /sys/devices/platform/11e00000.i2c0/i2c-0/0-005a/index
+    chmod 0666 /sys/devices/platform/11e00000.i2c0/i2c-0/0-005a/gain
+    chmod 0666 /sys/devices/platform/11e00000.i2c0/i2c-0/0-005a/state
+    write /sys/bus/i2c/drivers/awinic_haptic/0-005a/state "1"
+    write /sys/devices/platform/11e00000.i2c0/i2c-0/0-005a/state "1"
 
 # Fix flashlight on AERA / OrangeFox
 on property:ro.aera.build=aera

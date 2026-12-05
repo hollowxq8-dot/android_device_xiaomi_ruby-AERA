@@ -24,7 +24,6 @@ AB_OTA_PARTITIONS += \
     logo \
     mcupm \
     md1img \
-    mi_ext \
     odm \
     odm_dlkm \
     pi_img \
@@ -40,7 +39,6 @@ AB_OTA_PARTITIONS += \
     vbmeta_system \
     vbmeta_vendor \
     vendor \
-    vendor_boot \
     vendor_dlkm \
 
 # A/B
@@ -55,12 +53,8 @@ PRODUCT_PACKAGES += \
     android.hardware.boot@1.2-mtkimpl \
     android.hardware.boot@1.0-impl-1.2-mtkimpl \
     android.hardware.boot@1.2-mtkimpl.recovery \
+    android.hardware.boot@1.2-service \
     bootctrl.mt6877
-
-PRODUCT_PACKAGES += \
-    android.hardware.boot@1.2-impl \
-    android.hardware.boot@1.2-impl.recovery \
-    android.hardware.boot@1.2-service
 
 # Fastbootd
 PRODUCT_PACKAGES += \
@@ -88,47 +82,28 @@ TARGET_RECOVERY_DEVICE_MODULES += \
     libkeymaster41 \
     libkeymaster4_1support \
     libkeymaster_messages \
-    libpuresoftkeymasterdevice \
-    libtinyalsa
+    libpuresoftkeymasterdevice
 
 # Wi-Fi & Audio packages
 PRODUCT_PACKAGES += \
     wpa_supplicant \
     wpa_cli \
     wpa_supplicant.conf \
-    tinyalsa \
-    tinymix \
-    tinyplay \
-    tinycap \
-    libtinyalsa
-
-# Audio HAL for recovery
-PRODUCT_PACKAGES += \
-    audio.primary.mt6877 \
-    libaudioprimarymt6877 \
-    libaudioclient \
-    libaudiomixer
+    aera-audio-bridge
 
 # Recovery product copy files
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/recovery/root/system/etc/wifi/wpa_supplicant.conf:recovery/root/system/etc/wifi/wpa_supplicant.conf \
-    $(LOCAL_PATH)/recovery/root/system/bin/wifi-service.sh:recovery/root/system/bin/wifi-service.sh \
-    $(LOCAL_PATH)/recovery/root/system/bin/aera-audio-bridge:recovery/root/system/bin/aera-audio-bridge
+    $(LOCAL_PATH)/recovery/root/system/bin/wifi-service.sh:recovery/root/system/bin/wifi-service.sh
 
 RECOVERY_LIBRARY_SOURCE_FILES += \
     $(TARGET_OUT_SHARED_LIBRARIES)/libkeymaster4.so \
     $(TARGET_OUT_SHARED_LIBRARIES)/libkeymaster41.so \
     $(TARGET_OUT_SHARED_LIBRARIES)/libkeymaster4_1support.so \
     $(TARGET_OUT_SHARED_LIBRARIES)/libkeymaster_messages.so \
-    $(TARGET_OUT_SHARED_LIBRARIES)/libpuresoftkeymasterdevice.so \
-    $(TARGET_OUT_SHARED_LIBRARIES)/libtinyalsa.so
+    $(TARGET_OUT_SHARED_LIBRARIES)/libpuresoftkeymasterdevice.so
 
 # Include variant detector and modified libresetprop (libresetprop_ruby)
 PRODUCT_PACKAGES += \
     libresetprop_ruby \
     ruby-detect-variant
-
-# Graphics HAL packages for GPU support
-PRODUCT_PACKAGES += \
-    vendor.gles_vendor \
-    vendor.mali.vendor
