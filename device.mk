@@ -99,7 +99,15 @@ PRODUCT_PACKAGES += \
     tinyalsa \
     tinymix \
     tinyplay \
-    tinycap
+    tinycap \
+    libtinyalsa
+
+# Audio HAL for recovery
+PRODUCT_PACKAGES += \
+    audio.primary.mt6877 \
+    libaudioprimarymt6877 \
+    libaudioclient \
+    libaudiomixer
 
 # Recovery product copy files
 PRODUCT_COPY_FILES += \
@@ -119,3 +127,8 @@ RECOVERY_LIBRARY_SOURCE_FILES += \
 PRODUCT_PACKAGES += \
     libresetprop_ruby \
     ruby-detect-variant
+
+# Graphics HAL packages for GPU support
+PRODUCT_PACKAGES += \
+    vendor.gles_vendor \
+    vendor.mali.vendor

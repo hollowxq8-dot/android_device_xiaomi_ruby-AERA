@@ -72,7 +72,7 @@ BOARD_KERNEL_CMDLINE := \
         bootopt=64S3,32N2,64N2 \
         androidboot.tee_type=2 \
         androidboot.selinux=permissive \
-        androidboot.init_fatal_reboot_target=recovery \
+        androidboot.init_fatal_reboot_target=system \
         androidboot.configfs=true
 
 BOARD_MKBOOTIMG_ARGS += \
